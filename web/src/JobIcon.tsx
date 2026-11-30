@@ -1,0 +1,62 @@
+import {
+  Briefcase,
+  Building2,
+  Car,
+  Coffee,
+  Fish,
+  Flame,
+  Gavel,
+  Hammer,
+  HeartPulse,
+  House,
+  Newspaper,
+  Package,
+  Pickaxe,
+  Plane,
+  Scale,
+  Shield,
+  ShoppingBag,
+  Star,
+  Stethoscope,
+  Store,
+  Trees,
+  Truck,
+  Utensils,
+  Wine,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react'
+
+// The icon names Config.Icons and Config.JobCenter can use. Unknown names get the briefcase.
+const ICONS: Record<string, LucideIcon> = {
+  briefcase: Briefcase,
+  building: Building2,
+  car: Car,
+  coffee: Coffee,
+  fish: Fish,
+  flame: Flame,
+  gavel: Gavel,
+  hammer: Hammer,
+  'heart-pulse': HeartPulse,
+  house: House,
+  newspaper: Newspaper,
+  package: Package,
+  pickaxe: Pickaxe,
+  plane: Plane,
+  scale: Scale,
+  shield: Shield,
+  'shopping-bag': ShoppingBag,
+  star: Star,
+  stethoscope: Stethoscope,
+  store: Store,
+  trees: Trees,
+  truck: Truck,
+  utensils: Utensils,
+  wine: Wine,
+  wrench: Wrench,
+}
+
+export function JobIcon({ name, size = 18 }: { name?: string; size?: number }) {
+  const Icon = (name && ICONS[name]) || Briefcase
+  return <Icon size={size} />
+}
