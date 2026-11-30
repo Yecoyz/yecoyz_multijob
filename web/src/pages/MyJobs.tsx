@@ -144,15 +144,17 @@ export default function MyJobs({ jobs, wide, onFindWork }: { jobs: Jobs; wide?: 
                 }
                 title={job.label}
                 subtitle={
-                  <Badges>
-                    <Badge>{job.gradeLabel}</Badge>
-                    {job.isBoss && <Badge tone="accent">{t('ui_boss')}</Badge>}
-                    <span className="label num">{formatMoney(job.salary)}</span>
+                  <div className="mj-row-sub">
+                    <Badges>
+                      <Badge>{job.gradeLabel}</Badge>
+                      {job.isBoss && <Badge tone="accent">{t('ui_boss')}</Badge>}
+                    </Badges>
                     <span className="label num">
-                      {job.online} {t('ui_online_short')}
+                      {[formatMoney(job.salary), `${job.online} ${t('ui_online_short')}`, data.features.hours && job.hours > 0 ? formatDuration(job.hours) : null]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </span>
-                    {data.features.hours && job.hours > 0 && <span className="label num">{formatDuration(job.hours)}</span>}
-                  </Badges>
+                  </div>
                 }
                 trailing={
                   <div className="mj-row-actions">
