@@ -13,7 +13,7 @@ import { CloseButton } from './ui/components/IconButton/IconButton'
 import { IconTile } from './ui/components/IconTile/IconTile'
 import { Tabs } from './ui/components/Tabs/Tabs'
 
-// The menu on its own (/jobs or the key): a side panel on the right.
+// The menu on its own (/jobs or the key): a panel in the middle of the screen.
 export default function Standalone() {
   const { t } = useTranslation()
   const jobs = useJobs(false)
@@ -46,8 +46,8 @@ export default function Standalone() {
   const meta = limits && !limits.unlimited && limits.max > 0 ? `${limits.used} / ${limits.max}` : undefined
 
   return (
-    <div className={leaving ? 'ui-right leaving' : 'ui-right animate-slide-in'}>
-      <Panel className="mj-panel">
+    <div className="ui-center">
+      <Panel className={leaving ? 'mj-panel leaving' : 'mj-panel animate-pop'}>
         <PanelHeader
           large
           title={t('ui_title')}

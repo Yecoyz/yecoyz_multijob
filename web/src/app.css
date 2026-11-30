@@ -1,6 +1,6 @@
 /* Multijob layout. Colors, radii and type come from ui/styles/tokens.css. */
 
-/* ---- Standalone: a side panel on the right ---- */
+/* ---- Standalone: a panel in the middle of the screen ---- */
 .mj-panel {
   width: 430px;
   height: min(720px, 86vh);

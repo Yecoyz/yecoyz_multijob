@@ -24,7 +24,13 @@ window.addEventListener('message', (event: MessageEvent<{ action?: string; data?
   const { action, data } = event.data ?? {}
   if (action === 'probe') {
     const root = document.querySelector(data?.selector || '#root') as HTMLElement | null
-    void fetchNui('probe', { text: root?.innerText ?? '', buttons: document.querySelectorAll('button').length })
+    const box = root?.getBoundingClientRect()
+    void fetchNui('probe', {
+      text: root?.innerText ?? '',
+      buttons: document.querySelectorAll('button').length,
+      rect: box && { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height) },
+      screen: { w: window.innerWidth, h: window.innerHeight },
+    })
   } else if (action === 'click') {
     const all = Array.from(document.querySelectorAll<HTMLElement>(data?.selector || 'button'))
     all.find((el) => !data?.text || el.innerText.trim().toLowerCase() === data.text.toLowerCase())?.click()
