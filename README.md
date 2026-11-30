@@ -110,7 +110,7 @@ Your boss menu keeps working without changes: hires, fires and promotions are pi
 - For a member who works another job right now, fire with `RemoveJob` and promote with `SetJobGrade`. Setting their framework job would switch them away from the job they work.
 - After renumbering or swapping ranks, call `RemapGrades(job, map)`.
 
-yecoyz_bossmenu does all of this when this script runs.
+yecoyz_bossmenu 1.0.8 and newer does all of this when this script runs.
 
 ## Development
 
