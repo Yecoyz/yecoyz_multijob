@@ -47,20 +47,24 @@
   gap: 6px;
   flex-shrink: 0;
 }
+/* Duty and going off work: the two things players do most, side by side right under the numbers */
+.mj-main-actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+/* Links to the boss menu and shifts, and quitting on the far right */
 .mj-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
-.mj-actions-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.mj-quit {
   margin-left: auto;
 }
-.mj-actions .btn svg,
-.mj-foot .btn svg {
+.mj-main-actions .btn svg,
+.mj-actions .btn svg {
   margin-right: 6px;
 }
 .mj-row-actions {

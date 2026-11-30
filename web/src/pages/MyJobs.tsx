@@ -76,13 +76,23 @@ export default function MyJobs({ jobs, wide, onFindWork }: { jobs: Jobs; wide?: 
               { label: t('ui_salary'), value: formatMoney(current.salary), accent: true },
             ]}
           />
-          <div className="mj-actions">
-            {data.features.quit && current.kept && (
-              <IconButton label={t('ui_quit')} className="mj-danger-icon" onClick={() => setQuitting(current)} disabled={busy}>
-                <LogOut size={15} />
-              </IconButton>
-            )}
-            <div className="mj-actions-right">
+          {(data.me.usesDuty || (data.features.offWork && !offWork)) && (
+            <div className="mj-main-actions">
+              {data.me.usesDuty && (
+                <Button variant={data.me.onDuty ? 'ghost' : 'primary'} disabled={busy} onClick={() => run(() => call('duty', !data.me.onDuty))}>
+                  {data.me.onDuty ? t('ui_go_off_duty') : t('ui_go_on_duty')}
+                </Button>
+              )}
+              {data.features.offWork && !offWork && (
+                <Button variant="ghost" disabled={busy || cooldown > 0} onClick={() => run(() => call('offWork'))}>
+                  <Coffee size={14} />
+                  {t('ui_go_off_work')}
+                </Button>
+              )}
+            </div>
+          )}
+          {(data.features.bossMenu || links.shifts || (data.features.quit && current.kept)) && (
+            <div className="mj-actions">
               {data.features.bossMenu && (
                 <Button variant="outline" size="sm" onClick={() => void fetchNui('openBossMenu', { tablet })}>
                   <Building2 size={14} />
@@ -95,13 +105,13 @@ export default function MyJobs({ jobs, wide, onFindWork }: { jobs: Jobs; wide?: 
                   {t('ui_shifts')}
                 </Button>
               )}
-              {data.me.usesDuty && (
-                <Button variant={data.me.onDuty ? 'ghost' : 'primary'} size="sm" disabled={busy} onClick={() => run(() => call('duty', !data.me.onDuty))}>
-                  {data.me.onDuty ? t('ui_go_off_duty') : t('ui_go_on_duty')}
-                </Button>
+              {data.features.quit && current.kept && (
+                <IconButton label={t('ui_quit')} className="mj-danger-icon mj-quit" onClick={() => setQuitting(current)} disabled={busy}>
+                  <LogOut size={15} />
+                </IconButton>
               )}
             </div>
-          </div>
+          )}
         </section>
       ) : (
         <section className="mj-current inset">
@@ -174,15 +184,9 @@ export default function MyJobs({ jobs, wide, onFindWork }: { jobs: Jobs; wide?: 
         )}
       </ListGroup>
 
-      {(cooldown > 0 || (data.features.offWork && !offWork)) && (
+      {cooldown > 0 && (
         <div className="mj-foot">
-          <span className="label num">{cooldown > 0 ? t('ui_cooldown', cooldown) : ''}</span>
-          {data.features.offWork && !offWork && (
-            <Button variant="ghost" size="sm" disabled={busy || cooldown > 0} onClick={() => run(() => call('offWork'))}>
-              <Coffee size={14} />
-              {t('ui_go_off_work')}
-            </Button>
-          )}
+          <span className="label num">{t('ui_cooldown', cooldown)}</span>
         </div>
       )}
 
