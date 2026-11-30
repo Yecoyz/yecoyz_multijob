@@ -39,7 +39,6 @@ export default function MyJobs({ jobs, wide, onFindWork }: { jobs: Jobs; wide?: 
   const current = data.jobs.find((j) => j.active)
   const others = data.jobs.filter((j) => !j.active)
   const offWork = data.me.active === data.defaultJob.job
-  const slots = data.limits.unlimited || data.limits.max <= 0 ? `${data.limits.used}` : `${data.limits.used} / ${data.limits.max}`
 
   const switchTo = (job: string) => run(() => call('switch', job))
   const quit = async () => {
@@ -119,7 +118,7 @@ export default function MyJobs({ jobs, wide, onFindWork }: { jobs: Jobs; wide?: 
         </section>
       )}
 
-      <ListGroup label={t('ui_your_jobs')} count={slots}>
+      <ListGroup label={t('ui_your_jobs')} count={others.length}>
         {others.length === 0 ? (
           <EmptyState
             icon={<Search size={18} />}
