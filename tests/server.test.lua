@@ -111,7 +111,7 @@ end
 -- Load the resource
 ---------------------------------------------------------------------------------------------------------------------
 local ORDER = {
-    'config.lua', 'shared/rules.lua', 'open/server.lua', 'server/db.lua', 'server/jobs.lua', 'server/integrations.lua',
+    'config.lua', 'shared/rules.lua', 'open/server.lua', 'server/db.lua', 'server/jobs.lua', 'server/qbox.lua', 'server/integrations.lua',
     'server/players.lua', 'server/actions.lua', 'server/callbacks.lua', 'server/admin.lua', 'server/api.lua', 'server/dev.lua',
 }
 for _, f in ipairs(ORDER) do

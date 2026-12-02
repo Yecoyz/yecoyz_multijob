@@ -10,6 +10,7 @@ local function createTables()
             `grade` int(11) NOT NULL DEFAULT 0,
             `added_at` int(11) unsigned NOT NULL DEFAULT 0,
             `last_active` int(11) unsigned NOT NULL DEFAULT 0,
+            `synced` tinyint(1) NOT NULL DEFAULT 0,
             PRIMARY KEY (`identifier`, `job`),
             KEY `job` (`job`)
         )
@@ -24,6 +25,14 @@ local function createTables()
             PRIMARY KEY (`identifier`)
         )
     ]])
+    -- `synced` (Qbox: whether qbx_core's job list has the job) came after the first tables.
+    local column = MySQL.scalar.await([[
+        SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'yecoyz_multijob_jobs' AND COLUMN_NAME = 'synced'
+    ]])
+    if (tonumber(column) or 0) == 0 then
+        MySQL.query.await('ALTER TABLE `yecoyz_multijob_jobs` ADD COLUMN `synced` tinyint(1) NOT NULL DEFAULT 0 AFTER `last_active`')
+    end
 end
 
 CreateThread(function()
@@ -44,15 +53,29 @@ function DB.Wait()
 end
 
 ---@param identifier string
----@return { job: string, grade: integer, added_at: integer, last_active: integer }[]
+---@return { job: string, grade: integer, added_at: integer, last_active: integer, synced: boolean }[]
 function DB.GetJobs(identifier)
-    local rows = MySQL.query.await('SELECT `job`, `grade`, `added_at`, `last_active` FROM `yecoyz_multijob_jobs` WHERE `identifier` = ? ORDER BY `added_at`', { identifier }) or {}
+    local rows = MySQL.query.await('SELECT `job`, `grade`, `added_at`, `last_active`, `synced` FROM `yecoyz_multijob_jobs` WHERE `identifier` = ? ORDER BY `added_at`', { identifier }) or {}
     for i = 1, #rows do
         rows[i].grade = tonumber(rows[i].grade) or 0
         rows[i].added_at = tonumber(rows[i].added_at) or 0
         rows[i].last_active = tonumber(rows[i].last_active) or 0
+        rows[i].synced = rows[i].synced == true or tonumber(rows[i].synced) == 1
     end
     return rows
+end
+
+-- Qbox: marks which of the character's kept jobs qbx_core's job list has (`listed`), the others are unmarked.
+---@param listed string[]
+function DB.SetSynced(identifier, listed)
+    if #listed == 0 then
+        MySQL.update.await('UPDATE `yecoyz_multijob_jobs` SET `synced` = 0 WHERE `identifier` = ?', { identifier })
+        return
+    end
+    local marks, params = {}, {}
+    for i = 1, #listed do marks[i] = '?'; params[i] = listed[i] end
+    params[#params + 1] = identifier
+    MySQL.update.await(('UPDATE `yecoyz_multijob_jobs` SET `synced` = (`job` IN (%s)) WHERE `identifier` = ?'):format(table.concat(marks, ',')), params)
 end
 
 -- Adds the job or changes its grade.

@@ -1,6 +1,7 @@
 // Syntax-checks every Lua file, then runs the Lua tests with fengari (Lua 5.3; FiveM runs 5.4, so avoid
 // <const>/<close> and CfxLua-only syntax):
 //   tests/server.test.lua  the server logic against a mocked yecoyz_core, oxmysql and FiveM natives
+//   tests/qbox.test.lua    the same on Qbox, against a fake qbx_core with its own job list
 // node tests/run.cjs [path to a folder with node_modules/fengari]
 const path = require('path'), fs = require('fs'), os = require('os');
 const base = process.argv[2] || path.join(os.homedir(), '.cache/luarun');
@@ -72,6 +73,7 @@ function run(test) {
 }
 
 failed += run('tests/server.test.lua');
+failed += run('tests/qbox.test.lua');
 
 console.log(failed ? `\n${failed} failure(s)` : '\nall passed');
 process.exit(failed ? 1 : 0);

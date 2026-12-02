@@ -112,7 +112,7 @@ Config.BossMenu = {
 Config.Admin = {
     Permission = 'group.admin', -- ace, or the ESX group / QBCore permission
     Page = true,                -- an Admin page in the menu: see and change any online player's jobs
-    Commands = true,            -- /addjob [id] [job] [grade], /removejob [id] [job], /checkjobs [id]
+    Commands = true,            -- /addjob [id] [job] [grade], /removejob [id] [job], /checkjobs [id] (Qbox: only /checkjobs, qbx_core has the others)
 }
 
 -- Log switches, quits and admin changes through yecoyz_core (Discord webhook, see Config.Logs in yecoyz_core).

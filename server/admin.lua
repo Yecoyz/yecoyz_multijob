@@ -134,7 +134,12 @@ local function reply(source, text, kind)
     if source == 0 then print('[yecoyz_multijob] ' .. text) else NotifyText(source, text, kind) end
 end
 
+-- Qbox has /addjob and /removejob of its own (qbx_core). Those change Qbox's job list, which this resource follows
+-- (server/qbox.lua), so only /checkjobs is added there.
+local QBOX_HAS = { addjob = true, removejob = true }
+
 local function command(name, fn)
+    if Qbox.enabled and QBOX_HAS[name] then return end
     RegisterCommand(name, function(source, args)
         if source ~= 0 and not IsAdmin(source) then return reply(source, L('err_no_permission'), 'error') end
         CreateThread(function() fn(source, args) end)

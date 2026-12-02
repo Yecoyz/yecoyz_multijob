@@ -19,7 +19,13 @@ ensure yecoyz_bossmenu    # optional
 ensure yecoyz_multijob
 ```
 
-4. Start the server. The database tables are made on the first start. Open the menu with `/jobs` or **J**.
+4. On **Qbox**, also let Qbox's own job list hold as many jobs as this script keeps (see [Qbox](#qbox)):
+
+```cfg
+set qbx:max_jobs_per_player 3
+```
+
+5. Start the server. The database tables are made on the first start. Open the menu with `/jobs` or **J**.
 
 ## Requirements
 
@@ -57,6 +63,8 @@ ensure yecoyz_multijob
 | `/removejob [id] [job]` | Admins | Takes a job away |
 | `/checkjobs [id]` | Admins | Shows a player's jobs |
 
+On Qbox, `/addjob` and `/removejob` are qbx_core's own commands; this script follows them through Qbox's job list.
+
 ## Config
 
 Everything is in `config.lua`, with a comment on each line: the limit, who has no limit, exclusive groups, ignored jobs, how outside changes are read (`KeepOldJob`, `RemoveOnFire`), switching (cooldown, duty, dead, vehicle), quitting, going off work, Find work, the command and key, the tablet app, yecoyz_duty and yecoyz_bossmenu, admin and job icons.
@@ -67,7 +75,14 @@ Hooks for your server are in `open/server.lua` (who may switch job or take a job
 
 The framework job is always the job the player works now; this script never changes how your framework stores jobs. It keeps its own list of every job a player has (`yecoyz_multijob_jobs`), and per character the job they had when they left (`yecoyz_multijob_players`), which is how changes made while they were offline are found.
 
-On Qbox the framework also keeps its own job list. This script works the same there, but it doesn't read or change that list.
+### Qbox
+
+Qbox keeps a job list of its own (`player_groups`), which qbx_management and other Qbox scripts use. This script keeps it the same as its own list:
+
+- Jobs kept here are added to Qbox's list, and quits, removals and rank changes reach it too. Switching job or going off work only changes the job the player works, so Qbox's list stays whole.
+- Hires, fires and promotions made through Qbox (qbx_management, `/addjob`, `/removejob`) are picked up right away, or on the next login when the player was offline. Jobs a player already had in Qbox's list are taken in the first time they log in.
+
+Qbox lists at most `qbx:max_jobs_per_player` jobs per player, and that is 1 by default. Set it to at least `Config.MaxJobs`, or the server console says so on start. With a lower number nothing breaks and no job is lost: the jobs that don't fit are still kept and work here, only Qbox's list (and qbx_management) shows just the job the player works.
 
 ## For other scripts
 

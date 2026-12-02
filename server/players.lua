@@ -45,6 +45,7 @@ local function removeFromList(p, job, why)
     if not p.jobs[job] then return end
     DB.RemoveJob(p.identifier, job)
     p.jobs[job] = nil
+    Qbox.Pull(p.identifier, job, p)
     TriggerEvent('yecoyz_multijob:server:jobRemoved', p.identifier, job, p.source, why)
     DebugLog('%s lost %s (%s)', p.identifier, job, why)
 end
@@ -68,11 +69,13 @@ local function addToList(p, job, grade)
         if entry.grade ~= grade then
             entry.grade = grade
             DB.SaveJob(p.identifier, job, grade)
+            Qbox.Push(p.identifier, job, grade, p)
         end
         return
     end
     DB.SaveJob(p.identifier, job, grade)
-    p.jobs[job] = { grade = grade, added_at = os.time(), last_active = 0 }
+    p.jobs[job] = { grade = grade, added_at = os.time(), last_active = 0, synced = false }
+    Qbox.Push(p.identifier, job, grade, p)
     TriggerEvent('yecoyz_multijob:server:jobAdded', p.identifier, job, grade, p.source)
     DebugLog('%s got %s (grade %d)', p.identifier, job, grade)
 end
@@ -89,7 +92,7 @@ function Players.Load(source)
 
     local p = { source = source, identifier = identifier, jobs = {}, active = job.name, grade = job.grade, lastSwitch = 0 }
     for _, row in ipairs(DB.GetJobs(identifier)) do
-        p.jobs[row.job] = { grade = row.grade, added_at = row.added_at, last_active = row.last_active }
+        p.jobs[row.job] = { grade = row.grade, added_at = row.added_at, last_active = row.last_active, synced = row.synced }
     end
 
     -- Changed while offline: the job they worked when they left is not the framework job anymore.
@@ -98,7 +101,8 @@ function Players.Load(source)
     if meta then p.lastSwitch = meta.last_switch end
     if last and last ~= job.name and p.jobs[last] then
         if job.name == DefaultJob then
-            if Config.RemoveOnFire then
+            -- On Qbox a job still in qbx_core's list was not fired (only made not their job): Qbox.OnLoad keeps it.
+            if Config.RemoveOnFire and not Qbox.Lists(identifier, last) then
                 removeFromList(p, last, 'fired')
                 Log(source, 'fired_offline', ('%s was fired from %s while offline'):format(identifier, last), { job = last })
                 noticeLater(p, 'fired_offline', JobLabel(last))
@@ -108,6 +112,7 @@ function Players.Load(source)
         end
     end
     if IsTracked(job.name) then addToList(p, job.name, job.grade) end
+    if Qbox.enabled then Qbox.OnLoad(p) end
 
     local first, last_name = Core.GetName(source)
     DB.SavePlayer(identifier, {
@@ -136,6 +141,8 @@ local function onJobUpdated(source, job)
     source = tonumber(source)
     if not source or type(job) ~= 'table' or not job.name then return end
     local p = players[source]
+    -- Counted before anything else: server/qbox.lua tells a removal that is part of a job change by it.
+    if p then p.jobEvents = (p.jobEvents or 0) + 1 end
     if not p then
         CreateThread(function()
             Players.Load(source)
@@ -173,6 +180,8 @@ local function onJobUpdated(source, job)
             if IsTracked(job.name) then addToList(p, job.name, job.grade) end
             p.active, p.grade = job.name, job.grade
             DB.SavePlayer(p.identifier, { active_job = job.name })
+            -- Qbox: qbx_core's SetJob takes the old job out of its list; when it is still kept here, it goes back.
+            if p.jobs[old] then Qbox.Push(p.identifier, old, p.jobs[old].grade, p) end
         end
         Players.Changed(source)
     end)

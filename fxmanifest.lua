@@ -17,6 +17,7 @@ server_scripts {
     'open/server.lua',
     'server/db.lua',
     'server/jobs.lua',
+    'server/qbox.lua',
     'server/integrations.lua',
     'server/players.lua',
     'server/actions.lua',

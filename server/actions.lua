@@ -43,10 +43,18 @@ local function validGrade(job, grade)
     return resolved
 end
 
+-- The framework job of a character. On Qbox only the primary job changes (qbx_core's SetJob would take the old job
+-- out of its job list, see server/qbox.lua).
+local function setJob(identifier, source, job, grade)
+    if Qbox.enabled then return Qbox.SetActive(identifier, job, grade) end
+    if source then return Core.SetJob(source, job, grade) end
+    return Core.SetJobByIdentifier(identifier, job, grade)
+end
+
 -- Sets the framework job of an online player as this resource's own change.
 local function setFrameworkJob(p, job, grade)
     Players.Expect(p, job, grade)
-    if not Core.SetJob(p.source, job, grade) then
+    if not setJob(p.identifier, p.source, job, grade) then
         p.expect = nil
         return false
     end
@@ -96,6 +104,7 @@ function Actions.Add(target, job, grade, opts)
         Players.Changed(p.source)
     else
         DB.SaveJob(identifier, job, resolved)
+        Qbox.Push(identifier, job, resolved)
         TriggerEvent('yecoyz_multijob:server:jobAdded', identifier, job, resolved, nil)
     end
     return true
@@ -122,10 +131,11 @@ function Actions.Remove(target, job, why)
 
     local meta = DB.GetPlayer(identifier)
     if meta and meta.active_job == job then
-        if not Core.SetJobByIdentifier(identifier, DefaultJob, 0) then return false, 'failed' end
+        if not setJob(identifier, nil, DefaultJob, 0) then return false, 'failed' end
         DB.SavePlayer(identifier, { active_job = DefaultJob })
     end
     if not DB.RemoveJob(identifier, job) then return false, 'not_held' end
+    Qbox.Pull(identifier, job)
     TriggerEvent('yecoyz_multijob:server:jobRemoved', identifier, job, nil, why or 'removed')
     return true
 end
@@ -152,8 +162,11 @@ function Actions.SetGrade(target, job, grade)
     local heldRow = false
     for _, row in ipairs(DB.GetJobs(identifier)) do if row.job == job then heldRow = true end end
     if not heldRow and not (meta and meta.active_job == job) then return false, 'not_held' end
-    if meta and meta.active_job == job and not Core.SetJobByIdentifier(identifier, job, resolved) then return false, 'failed' end
-    if heldRow then DB.SaveJob(identifier, job, resolved) end
+    if meta and meta.active_job == job and not setJob(identifier, nil, job, resolved) then return false, 'failed' end
+    if heldRow then
+        DB.SaveJob(identifier, job, resolved)
+        Qbox.Push(identifier, job, resolved)
+    end
     return true
 end
 
@@ -280,7 +293,8 @@ function Actions.RemapGrades(job, map)
     end
 
     local grades, seen = {}, {}
-    for _, row in ipairs(DB.GetMembers(job)) do
+    local members = DB.GetMembers(job)
+    for _, row in ipairs(members) do
         if not seen[row.grade] then seen[row.grade] = true; grades[#grades + 1] = row.grade end
     end
     local changes = Rules.RemapGrades(map, grades)
@@ -289,6 +303,13 @@ function Actions.RemapGrades(job, map)
 
     local moved = {}
     for i = 1, #changes do moved[changes[i].from] = changes[i].to end
+    if Qbox.enabled then
+        local skipped = {}
+        for i = 1, #skip do skipped[skip[i]] = true end
+        for _, row in ipairs(members) do
+            if moved[row.grade] and not skipped[row.identifier] then Qbox.Push(row.identifier, job, moved[row.grade]) end
+        end
+    end
     for i = 1, #online do
         local entry = online[i].jobs[job]
         if moved[entry.grade] then
