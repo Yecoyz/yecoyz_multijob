@@ -16,6 +16,7 @@
   "admin_removed": "An admin took your job at %s.",
   "admin_grade": "An admin changed your rank at %s.",
   "admin_switched": "An admin set your job to %s.",
+  "fired_offline": "You lost your job at %s while you were away.",
 
   "err_busy": "Wait a moment.",
   "err_failed": "That did not work. Try again.",

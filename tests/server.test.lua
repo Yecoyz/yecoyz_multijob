@@ -19,6 +19,9 @@ local timer = 0
 local events, clientEvents, exported, callbacks = {}, {}, {}, {}
 function CreateThread(fn) fn() end
 function Wait() end
+local timers = {}
+function SetTimeout(_, fn) timers[#timers + 1] = fn end
+local function runTimers() local list = timers; timers = {}; for _, fn in ipairs(list) do fn() end end
 function GetGameTimer() timer = timer + 1; return timer end
 function GetCurrentResourceName() return 'yecoyz_multijob' end
 function GetResourceState() return 'missing' end
@@ -331,8 +334,15 @@ test('offline fire: found on the next login', function()
     leave(1)
     eq(store.players['char:a'].active_job, 'police')
     offline['char:a'] = { job = 'unemployed', grade = 0 } -- a boss menu fired them while offline
+    clientEvents = {}
     join(1, 'char:a', 'unemployed', 0)
     eq(held(1), 'mechanic')
+    local told = false
+    for _, e in ipairs(clientEvents) do if e.name == 'yecoyz_multijob:client:notify' then told = true end end
+    eq(told, false, 'not before the screen is ready')
+    runTimers()
+    for _, e in ipairs(clientEvents) do if e.name == 'yecoyz_multijob:client:notify' and e.target == 1 and e.args[1] == 'fired_offline' then told = true end end
+    eq(told, true, 'told after a moment')
 end)
 
 test('offline promotion: the grade follows on login', function()

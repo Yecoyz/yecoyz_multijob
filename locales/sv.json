@@ -16,6 +16,7 @@
   "admin_removed": "En admin tog bort ditt jobb hos %s.",
   "admin_grade": "En admin ändrade din rang hos %s.",
   "admin_switched": "En admin satte ditt jobb till %s.",
+  "fired_offline": "Du förlorade ditt jobb hos %s medan du var borta.",
 
   "err_busy": "Vänta lite.",
   "err_failed": "Det gick inte. Försök igen.",

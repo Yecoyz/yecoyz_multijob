@@ -50,6 +50,18 @@ local function removeFromList(p, job, why)
 end
 Players.RemoveFromList = removeFromList
 
+-- A message for something found at login (a job lost while offline). The player's screen isn't ready the moment the
+-- framework loads them, so it is sent a little later.
+local LOGIN_NOTICE_MS = 10000
+local function noticeLater(p, key, ...)
+    local args = table.pack(...)
+    SetTimeout(LOGIN_NOTICE_MS, function()
+        local now = players[p.source]
+        if now and now.identifier == p.identifier then Notify(p.source, key, 'warning', table.unpack(args, 1, args.n)) end
+    end)
+end
+Players.NoticeLater = noticeLater
+
 local function addToList(p, job, grade)
     local entry = p.jobs[job]
     if entry then
@@ -89,6 +101,7 @@ function Players.Load(source)
             if Config.RemoveOnFire then
                 removeFromList(p, last, 'fired')
                 Log(source, 'fired_offline', ('%s was fired from %s while offline'):format(identifier, last), { job = last })
+                noticeLater(p, 'fired_offline', JobLabel(last))
             end
         elseif not Config.KeepOldJob then
             removeFromList(p, last, 'replaced')
