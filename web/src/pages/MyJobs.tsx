@@ -32,8 +32,10 @@ export default function MyJobs({ jobs, wide, onFindWork }: { jobs: Jobs; wide?: 
   useEffect(() => {
     if (data) setReadyAt(Math.floor(Date.now() / 1000) + data.cooldown)
   }, [data])
+  // useNow only ticks while a cooldown runs, so its time can be old: an update without a cooldown (duty, a take) would
+  // otherwise read as one and lock the buttons.
   const now = useNow(readyAt > Math.floor(Date.now() / 1000))
-  const cooldown = Math.max(0, readyAt - now)
+  const cooldown = Math.max(0, readyAt - Math.max(now, Math.floor(Date.now() / 1000)))
 
   if (!data) return null
   const current = data.jobs.find((j) => j.active)
