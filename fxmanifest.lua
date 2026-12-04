@@ -24,7 +24,6 @@ server_scripts {
     'server/callbacks.lua',
     'server/admin.lua',
     'server/api.lua',
-    'server/dev.lua',
 }
 
 client_scripts {
@@ -32,7 +31,6 @@ client_scripts {
     'client/main.lua',
     'client/nui.lua',
     'client/tablet.lua',
-    'client/dev.lua',
 }
 
 ui_page 'web/dist/index.html'

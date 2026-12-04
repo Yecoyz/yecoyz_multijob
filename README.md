@@ -130,8 +130,6 @@ yecoyz_bossmenu 1.0.8 and newer does all of this when this script runs.
 ## Development
 
 - UI: `web/` (React + Vite). `npm install`, then `npm run dev` for a browser preview with sample data (`?tablet` shows the tablet layout). `npm run build` before committing.
-- Tests: `node tests/run.cjs` checks every Lua file, the NUI call whitelist, the manifest files and the server logic against a mocked yecoyz_core.
-- Release zip: `node tools/package.mjs` (leaves out dev tools, tests and the UI source).
 
 <p align="center">
   <a href="https://discord.com/invite/s2NSxrDnNY" target="_blank">

@@ -5,3 +5,9 @@ release/
 *.zip
 *.log
 .env
+
+# Local only: tests, release tools and the dev bridge
+tests/
+tools/
+client/dev.lua
+server/dev.lua

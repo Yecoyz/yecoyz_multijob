@@ -125,6 +125,3 @@ Config.Icons = {
     realestate = 'house', cardealer = 'car', lawyer = 'scale', judge = 'gavel', reporter = 'newspaper',
     unemployed = 'coffee', firefighter = 'flame', pilot = 'plane', burgershot = 'utensils', bartender = 'wine',
 }
-
--- Development bridge for testing (dev/request.json). Never turn on on a live server.
-Config.DevBridge = false
